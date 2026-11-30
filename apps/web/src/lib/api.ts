@@ -45,13 +45,29 @@ export interface Fact {
   detail: string;
   source: string | null;
 }
-export interface LeaderboardEntry { rank: number; nickname: string; points: number; isMe: boolean }
+export interface LeaderboardEntry { rank: number; nickname: string; username?: string | null; points: number; isMe: boolean }
+export type Period = 'all' | 'month' | 'week' | 'day';
+export type BoardKind = 'score' | 'level' | 'streak';
 export interface Leaderboard {
   game: string | null;
-  period: 'all' | 'week' | 'day';
+  period: Period;
+  board?: BoardKind;
   entries: LeaderboardEntry[];
   me: LeaderboardEntry | null;
 }
+export interface PublicPlayer { nickname: string; username: string | null; xp: number; streak: number; bestStreak: number }
+
+/** Same rule as the API (apps/api/src/players/nickname.ts). */
+export const USERNAME_PATTERN = /^(?!\.)(?!.*\.$)(?!.*\.\.)[a-z0-9_.]{3,20}$/;
+export const cleanUsername = (v: string) => v.trim().replace(/^@/, '').toLowerCase();
+export function usernameProblem(v: string): 'short' | 'long' | 'chars' | null {
+  const u = cleanUsername(v);
+  if (u.length < 3) return 'short';
+  if (u.length > 20) return 'long';
+  return USERNAME_PATTERN.test(u) ? null : 'chars';
+}
+/** "ABCD-EFGH-JKLM" for display; the API accepts it with or without dashes. */
+export const formatSyncCode = (c: string) => c.replace(/(.{4})(?=.)/g, '$1-');
 
 export interface StatIndicator {
   slug: string;
@@ -80,8 +96,32 @@ export const api = {
     points: number;
     daily?: boolean;
     meta?: Record<string, unknown>;
+    xp?: number;
+    streak?: number;
+    bestStreak?: number;
   }) => request<{ saved: boolean; best: number }>('/scores', { method: 'POST', body: JSON.stringify(body) }),
-  leaderboard: (params: { game?: string; period?: string; playerId?: string; limit?: number }) => {
+  player: (id: string) => request<PublicPlayer & { syncCode: string | null }>(`/players/${id}`),
+  updateProfile: (id: string, body: { nickname?: string; username?: string }) =>
+    request<PublicPlayer>(`/players/${id}`, { method: 'PUT', body: JSON.stringify(body) }),
+  usernameCheck: (username: string, playerId: string) =>
+    request<{ username: string; available: boolean }>(`/players/username-check?username=${encodeURIComponent(username)}&playerId=${playerId}`),
+  reportStats: (id: string, body: { xp: number; streak: number; bestStreak: number }) =>
+    request<{ ok: boolean }>(`/players/${id}/stats`, { method: 'PUT', body: JSON.stringify(body) }),
+  friends: (id: string) => request<PublicPlayer[]>(`/players/${id}/friends`),
+  addFriend: (id: string, username: string) =>
+    request<PublicPlayer>(`/players/${id}/friends`, { method: 'POST', body: JSON.stringify({ username }) }),
+  removeFriend: (id: string, username: string) =>
+    request<{ ok: boolean }>(`/players/${id}/friends/${encodeURIComponent(username)}`, { method: 'DELETE' }),
+  uploadSync: (id: string, progress: unknown) =>
+    request<{ code: string; savedAt: string }>(`/players/${id}/sync`, { method: 'POST', body: JSON.stringify({ progress }) }),
+  rotateSync: (id: string) => request<{ code: string }>(`/players/${id}/sync/rotate`, { method: 'POST', body: '{}' }),
+  restore: (code: string) =>
+    request<{ playerId: string; nickname: string; username: string | null; progress: Record<string, unknown> | null }>(
+      '/sync/restore', { method: 'POST', body: JSON.stringify({ code }) },
+    ),
+  community: (event: string, since: string) =>
+    request<{ event: string; plays: number; players: number }>(`/events/community?event=${event}&since=${since}`),
+  leaderboard: (params: { game?: string; period?: string; board?: string; friends?: boolean; playerId?: string; limit?: number }) => {
     const q = new URLSearchParams();
     Object.entries(params).forEach(([k, v]) => v !== undefined && v !== '' && q.set(k, String(v)));
     return request<Leaderboard>(`/leaderboard?${q.toString()}`);

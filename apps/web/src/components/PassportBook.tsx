@@ -3,7 +3,8 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import countries from 'i18n-iso-countries';
-import { geoAzimuthalEqualArea, geoGraticule10, geoPath } from 'd3-geo';
+import { geoAzimuthalEqualArea, geoDistance, geoGraticule10, geoPath } from 'd3-geo';
+import { useSettings } from '@/lib/settings';
 import { useI18n } from '@/lib/i18n';
 import { useProgress } from '@/lib/progress';
 import { cachedApi, cacheKeys } from '@/lib/api';
@@ -269,6 +270,7 @@ export function PassportBook({ code, order, onNavigate, onClose }: Props) {
                     ))}
                   </ul>
                 )}
+                <HomeCompare code={code} world={world} />
                 <span className="pp-num">4</span>
               </section>
             </>
@@ -286,6 +288,35 @@ export function PassportBook({ code, order, onNavigate, onClose }: Props) {
         </div>
         <span>{pageLabels[spread * 2]} · {pageLabels[spread * 2 + 1]}</span>
       </div>
+    </div>
+  );
+}
+
+/** Distance and size compared with the player's home country (set in Settings). */
+function HomeCompare({ code, world }: { code: string; world: World | null }) {
+  const { t, lang } = useI18n();
+  const { settings } = useSettings();
+  const home = settings.homeCountry;
+  if (!home || !world) return null;
+  if (home === code) return <p className="pp-home">{t('pp.homeIsThis')}</p>;
+  const a = world.byA2.get(code);
+  const b = world.byA2.get(home);
+  if (!a || !b) return null;
+  const pa = CAPITALS.find((c) => c.a2 === code);
+  const pb = CAPITALS.find((c) => c.a2 === home);
+  const from: [number, number] = pb ? [pb.lon, pb.lat] : b.centroid;
+  const to: [number, number] = pa ? [pa.lon, pa.lat] : a.centroid;
+  const km = Math.round(geoDistance(from, to) * 6371);
+  const ratio = a.areaKm2 / b.areaKm2;
+  const nf = (n: number, d = 0) => new Intl.NumberFormat(lang === 'vi' ? 'vi-VN' : 'en-US', { maximumFractionDigits: d }).format(n);
+  const size = ratio >= 1.05 ? t('pp.homeBigger', { x: nf(ratio, ratio < 10 ? 1 : 0) }) : ratio <= 0.95 ? t('pp.homeSmaller', { x: nf(1 / ratio, 1 / ratio < 10 ? 1 : 0) }) : t('pp.homeSame');
+  return (
+    <div className="pp-home">
+      <img src={flagUrl(home)} alt="" width={22} />
+      <span>
+        <b>{t('pp.fromHome', { home: countryName(home, lang) })}</b>
+        {t(pa && pb ? 'pp.homeDistCap' : 'pp.homeDist', { km: nf(km) })} · {size}
+      </span>
     </div>
   );
 }

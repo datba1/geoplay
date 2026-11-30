@@ -2,13 +2,13 @@
 
 import Link from 'next/link';
 import { useI18n, LANGS } from '@/lib/i18n';
-import { GAMES, gameName } from '@/lib/games';
+import { GAMES, gameName, PLAYABLE } from '@/lib/games';
 import { CATEGORIES } from './GameGrid';
 
-const playable = GAMES.filter((g) => g.implemented);
+const playable = PLAYABLE;
 /** Most recently added games, newest first. */
-const NEWEST = ['founders', 'north-south', 'capital-pin'];
-const CAT_COLOR: Record<string, string> = { maps: '#fbbf24', flags: '#fb7185', data: '#60a5fa', strategy: '#a78bfa', nature: '#4fd1a1' };
+const NEWEST = ['journey', 'hello', 'meeting-clock'];
+const CAT_COLOR: Record<string, string> = { maps: '#fbbf24', flags: '#fb7185', data: '#60a5fa', world: '#f472b6', strategy: '#a78bfa', nature: '#4fd1a1' };
 import { LogoMark } from './Logo';
 
 export function Footer() {
@@ -56,6 +56,9 @@ export function Footer() {
             <li><Link href="/collection">{t('collection.passport')}</Link></li>
             <li><Link href="/collection#badges">{t('collection.badges')}</Link></li>
             <li><Link href="/leaderboard">{t('nav.leaderboard')}</Link></li>
+            <li><Link href="/map">{t('nav.map')}</Link></li>
+            <li><Link href="/events">{t('nav.events')}</Link></li>
+            <li><Link href="/settings">{t('nav.settings')}</Link></li>
             <li><Link href="/handbook">{t('nav.handbook')}</Link></li>
             <li><Link href="/facts">{t('nav.facts')}</Link></li>
           </ul>

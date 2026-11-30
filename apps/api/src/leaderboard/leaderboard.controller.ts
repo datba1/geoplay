@@ -2,7 +2,7 @@ import { Body, Controller, Get, Header, Post, Query } from '@nestjs/common';
 import { CACHE } from '../cache';
 import { Throttle } from '@nestjs/throttler';
 import { LeaderboardService } from './leaderboard.service';
-import { LeaderboardQueryDto, SubmitScoreDto } from './leaderboard.dto';
+import { CommunityQueryDto, LeaderboardQueryDto, SubmitScoreDto } from './leaderboard.dto';
 
 @Controller()
 export class LeaderboardController {
@@ -19,5 +19,12 @@ export class LeaderboardController {
   @Header('Cache-Control', CACHE.short)
   board(@Query() q: LeaderboardQueryDto) {
     return this.leaderboard.board(q);
+  }
+
+  /** Community goal of a seasonal event: plays of its games since it started. */
+  @Get('events/community')
+  @Header('Cache-Control', CACHE.short)
+  community(@Query() q: CommunityQueryDto) {
+    return this.leaderboard.community(q.event, q.since);
   }
 }

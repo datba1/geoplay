@@ -115,6 +115,151 @@ export const GLYPHS: Record<string, ReactNode> = {
     </>
   ),
 
+
+  /* round 4: badge families */
+  'b-globe': (
+    <>
+      <circle cx="50" cy="50" r="22" />
+      <path d="M28 50 H72 M50 28 C40 36 40 64 50 72 C60 64 60 36 50 28" />
+      <path d="M31 39 H69 M31 61 H69" strokeDasharray="2 4" />
+    </>
+  ),
+  'b-book': (
+    <>
+      <path d="M50 36 C42 31 33 31 26 34 V68 C33 65 42 65 50 70 C58 65 67 65 74 68 V34 C67 31 58 31 50 36 Z" />
+      <path d="M50 36 V70 M32 42 H44 M32 50 H44 M56 42 H68 M56 50 H68" />
+    </>
+  ),
+  'b-ticket': (
+    <>
+      <path d="M26 38 H74 V46 C70 46 68 48 68 50 C68 52 70 54 74 54 V62 H26 V54 C30 54 32 52 32 50 C32 48 30 46 26 46 Z" />
+      <path d="M58 38 V62" strokeDasharray="2 4" />
+      <path d="M36 50 H50" />
+    </>
+  ),
+  'b-clock': (
+    <>
+      <circle cx="50" cy="52" r="20" />
+      <path d="M50 40 V52 L59 58 M42 28 H58 M50 28 V32" />
+    </>
+  ),
+  'b-speech': (
+    <>
+      <path d="M28 32 H72 Q76 32 76 36 V56 Q76 60 72 60 H46 L36 70 V60 H28 Q24 60 24 56 V36 Q24 32 28 32 Z" />
+      <path d="M36 44 H64 M36 51 H56" />
+    </>
+  ),
+  'b-suitcase': (
+    <>
+      <rect x="28" y="38" width="44" height="32" rx="4" />
+      <path d="M42 38 V32 H58 V38 M28 52 H72 M38 38 V70 M62 38 V70" />
+    </>
+  ),
+  'b-friends': (
+    <>
+      <circle cx="40" cy="40" r="7" />
+      <circle cx="62" cy="42" r="6" />
+      <path d="M26 70 C26 58 32 52 40 52 C48 52 54 58 54 70 M54 58 C56 54 59 52 62 52 C68 52 72 57 72 66" />
+    </>
+  ),
+  'b-key': (
+    <>
+      <circle cx="38" cy="50" r="10" />
+      <path d="M48 50 H74 M66 50 V58 M72 50 V56" />
+      <circle cx="38" cy="50" r="3" className="fill" />
+    </>
+  ),
+  'b-at': (
+    <>
+      <circle cx="50" cy="50" r="8" />
+      <path d="M58 44 V54 C58 60 68 60 70 52 C73 38 62 28 50 28 C38 28 28 38 28 50 C28 62 38 72 50 72 C56 72 61 70 64 67" />
+    </>
+  ),
+  'b-chest': (
+    <>
+      <path d="M28 46 H72 V70 H28 Z M28 46 C28 36 36 32 50 32 C64 32 72 36 72 46" />
+      <path d="M28 56 H72" />
+      <rect x="45" y="51" width="10" height="10" rx="1.5" className="fill" />
+    </>
+  ),
+  'b-star': <path d={star(50, 50, 22)} />,
+  'b-map': (
+    <>
+      <path d="M26 34 L40 28 L60 34 L74 28 V66 L60 72 L40 66 L26 72 Z" />
+      <path d="M40 28 V66 M60 34 V72" />
+      <path d="M46 46 L52 52 M52 46 L46 52" />
+    </>
+  ),
+  'b-sun': (
+    <>
+      <path d="M30 62 A20 20 0 0 1 70 62 Z" />
+      <path d="M50 30 V36 M30 40 L34 44 M70 40 L66 44 M24 62 H76 M30 70 H70" />
+    </>
+  ),
+
+  /* round 4: limited event items */
+  'ev-snowflake': (
+    <>
+      <path d="M50 26 V74 M29 38 L71 62 M29 62 L71 38" />
+      <path d="M44 30 L50 36 L56 30 M44 70 L50 64 L56 70 M28 45 L36 44 L33 37 M72 55 L64 56 L67 63 M28 55 L36 56 L33 63 M72 45 L64 44 L67 37" />
+    </>
+  ),
+  'ev-mitten': (
+    <>
+      <path d="M40 70 V48 C40 36 44 28 52 28 C60 28 64 36 64 46 V70 Z" />
+      <path d="M40 54 C34 52 30 46 32 42 C34 38 40 40 42 44" />
+      <path d="M38 62 H66 M38 66 H66" />
+    </>
+  ),
+  'ev-snowglobe': (
+    <>
+      <circle cx="50" cy="44" r="18" />
+      <path d="M34 66 H66 L62 74 H38 Z M38 58 H62" />
+      <path d="M44 52 L50 40 L56 52 Z" className="fill" />
+      <path d="M40 38 h1 M58 34 h1 M60 46 h1 M42 46 h1" />
+    </>
+  ),
+  'ev-sleigh': (
+    <>
+      <path d="M28 52 H62 C66 52 68 48 68 44 V36 H72 V44 C72 52 66 58 60 58 H32 Z" />
+      <path d="M26 66 H70 C74 66 76 64 76 60 M36 58 V66 M58 58 V66" />
+      <path d="M36 52 V44 H48" />
+    </>
+  ),
+  'ev-envelope': (
+    <>
+      <rect x="34" y="26" width="32" height="48" rx="3" />
+      <path d="M34 34 L50 44 L66 34" />
+      <circle cx="50" cy="56" r="6" />
+      <path d="M47 56 H53 M50 53 V59" />
+    </>
+  ),
+  'ev-blossom': (
+    <>
+      <path d="M30 74 C38 62 44 50 60 36 M44 54 C50 54 54 56 58 60" />
+      <circle cx="62" cy="34" r="6" />
+      <circle cx="46" cy="50" r="5" />
+      <circle cx="60" cy="60" r="5" />
+      <circle cx="62" cy="34" r="1.5" className="fill" />
+    </>
+  ),
+  'ev-banhchung': (
+    <>
+      <rect x="30" y="34" width="40" height="34" rx="2" />
+      <path d="M30 46 H70 M30 56 H70 M44 34 V68 M56 34 V68" />
+      <path d="M44 30 L50 34 L56 30" />
+    </>
+  ),
+  'ev-dragon': (
+    <>
+      <path d="M26 58 C32 46 40 44 46 50 C52 56 58 56 62 48 C66 40 72 38 76 42" />
+      <path d="M70 38 L74 32 M76 42 L80 38" />
+      <path d="M26 58 C24 64 28 70 34 66" />
+      <circle cx="72" cy="42" r="1.6" className="fill" />
+      <path d="M36 48 L38 42 M46 50 L48 44 M56 52 L58 46" />
+    </>
+  ),
+
   /* items */
   coral: (
     <path d="M50 74 V52 M50 62 L40 52 V40 M50 54 L60 44 V32 M40 52 L32 46 V40 M60 44 L68 40 M40 44 L46 38 M60 38 L54 32 M36 74 H64" />

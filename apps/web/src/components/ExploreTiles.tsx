@@ -4,7 +4,7 @@ import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import { useI18n } from '@/lib/i18n';
 import { BADGES, useProgress } from '@/lib/progress';
-import { GAMES } from '@/lib/games';
+import { GAMES, PLAYABLE } from '@/lib/games';
 import { CardArt } from './CardArt';
 
 const TOTAL_COUNTRIES = 195;
@@ -14,7 +14,7 @@ export function ExploreTiles() {
   const { t } = useI18n();
   const { progress } = useProgress();
   const preview = ['warped-map', 'globe-cut', 'flag-fault', 'border-go'];
-  const total = GAMES.filter((g) => g.implemented).length;
+  const total = PLAYABLE.length;
 
   return (
     <section className="section">

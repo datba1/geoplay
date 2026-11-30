@@ -8,6 +8,9 @@ import { DIFF_XP, DIFFICULTIES, useProgress, type Difficulty, type FinishInput, 
 import { gameName } from '@/lib/games';
 import { randomSeed } from '@/lib/rng';
 import { openNicknameModal } from './NicknameModal';
+import { play } from '@/lib/sound';
+import { useSettings } from '@/lib/settings';
+import { eventOfGame, eventWindow, gameOpensOn, previewOn, todayKey } from '@/lib/events';
 
 export interface GameContext {
   seed: number;
@@ -96,6 +99,7 @@ export function GameShell({ slug, rules, stats, immersive, children }: Props) {
       const next = { combo, best: Math.max(b.best, combo), fast: b.fast + (quick ? 1 : 0) };
       bonusRef.current = next;
       setBonus(next);
+      play(correct ? 'right' : 'wrong');
     },
     [difficulty],
   );
@@ -112,6 +116,7 @@ export function GameShell({ slug, rules, stats, immersive, children }: Props) {
         daily: isDaily && dailyDate ? { date: dailyDate, total: DAILY_GAME_COUNT } : null,
       });
       setResult({ res, ...display, bonus: b });
+      play(res.dailyCompleted ? 'chest' : res.levelAfter > res.levelBefore ? 'levelup' : res.newBadges.length ? 'badge' : res.newStamps.length ? 'stamp' : 'right');
     },
     [finishGame, slug, isDaily, dailyDate, difficulty],
   );
@@ -130,6 +135,16 @@ export function GameShell({ slug, rules, stats, immersive, children }: Props) {
     } catch {}
     restart();
   };
+
+  // Event games open only during their event (or in preview mode).
+  const [locked, setLocked] = useState<string | null>(null);
+  useEffect(() => {
+    const ev = eventOfGame(slug);
+    if (!ev || previewOn()) return setLocked(null);
+    const w = eventWindow(ev);
+    const opens = gameOpensOn(w, slug);
+    setLocked(w.status === 'live' && todayKey() >= opens ? null : opens);
+  }, [slug]);
 
   const ctx = useMemo<GameContext>(
     () => ({
@@ -153,6 +168,7 @@ export function GameShell({ slug, rules, stats, immersive, children }: Props) {
             ×{bonus.combo}
           </span>
         )}
+        <SoundToggle />
         {immersive && <FullscreenButton />}
         <div className="segmented diff-picker" role="radiogroup" aria-label={t('depth.difficulty')} title={isDaily ? t('depth.dailyNormal') : undefined}>
           {DIFFICULTIES.map((d) => (
@@ -165,7 +181,7 @@ export function GameShell({ slug, rules, stats, immersive, children }: Props) {
         <button className="btn btn-sm" onClick={() => setShowRules(true)}>? {t('common.howTo')}</button>
       </div>
 
-      {seed !== 0 && children(ctx)}
+      {seed !== 0 && (locked ? <EventLocked slug={slug} opensOn={locked} /> : children(ctx))}
 
       {showRules && (
         <div className="modal-backdrop" onClick={() => setShowRules(false)}>
@@ -198,7 +214,8 @@ export function GameShell({ slug, rules, stats, immersive, children }: Props) {
               {result.bonus.fast > 0 && <span className="chip">⏱ {t('depth.fast', { n: result.bonus.fast })}</span>}
               {result.res.levelAfter > result.res.levelBefore && <span className="chip">⬆️ {t('result.levelUp', { n: result.res.levelAfter })}</span>}
               {result.res.newStamps.length > 0 && <span className="chip">🛂 {t('result.stamps', { n: result.res.newStamps.length })}</span>}
-              {result.res.dailyCompleted && <span className="chip">🔥 {t('result.dailyDone', { n: result.res.streak })}</span>}
+              {result.res.dailyCompleted && <span className="chip chip-on">🧰 {t('result.chest', { xp: 75, n: result.res.streak })}</span>}
+              {result.res.tokens > 0 && <span className="chip">🪙 {t('event.tokensGained', { n: result.res.tokens })}</span>}
               {result.res.newBadges.map((b) => (
                 <span key={b.id} className="chip">{b.icon} {t('result.badge', { name: b.name[lang] })}</span>
               ))}
@@ -206,6 +223,7 @@ export function GameShell({ slug, rules, stats, immersive, children }: Props) {
             <p className="small muted">
               {result.res.submitted === 'ok' && `✓ ${t('result.submitted')}`}
               {result.res.submitted === 'offline' && t('result.offline')}
+              {result.res.submitted === 'local' && t('result.local')}
               {result.res.submitted === 'rejected' && (
                 <button className="btn btn-sm btn-ghost" onClick={openNicknameModal}>{t('result.rejected')}</button>
               )}
@@ -251,5 +269,38 @@ function FullscreenButton() {
     <button className="btn btn-sm btn-ghost" onClick={toggle} title={on ? t('common.exitFullscreen') : t('common.fullscreen')}>
       {on ? '⤡' : '⤢'} <span className="hide-sm">{on ? t('common.exitFullscreen') : t('common.fullscreen')}</span>
     </button>
+  );
+}
+
+/** Mutes or unmutes sound effects without leaving the game. */
+function SoundToggle() {
+  const { t } = useI18n();
+  const { settings, update } = useSettings();
+  return (
+    <button
+      className="icon-btn sound-toggle"
+      aria-pressed={settings.sound}
+      title={settings.sound ? t('settings.soundOff') : t('settings.soundOn')}
+      onClick={() => update({ sound: !settings.sound })}
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+        <path d="M4 9 H8 L13 5 V19 L8 15 H4 Z" fill="currentColor" stroke="none" />
+        {settings.sound ? <path d="M16 9 Q18.5 12 16 15 M18.5 6.5 Q23 12 18.5 17.5" /> : <path d="M16 9 L22 15 M22 9 L16 15" />}
+      </svg>
+    </button>
+  );
+}
+
+/** Shown instead of an event game before it opens. */
+function EventLocked({ slug, opensOn }: { slug: string; opensOn: string }) {
+  const { t, lang } = useI18n();
+  const ev = eventOfGame(slug)!;
+  const date = new Date(`${opensOn}T00:00:00`).toLocaleDateString(lang, { day: 'numeric', month: 'long' });
+  return (
+    <div className="card event-locked">
+      <h2>{t('event.lockedTitle')}</h2>
+      <p className="muted">{t('event.lockedBody', { event: ev.name[lang], date })}</p>
+      <Link href="/events" className="btn btn-primary">{t('event.seeEvents')}</Link>
+    </div>
   );
 }

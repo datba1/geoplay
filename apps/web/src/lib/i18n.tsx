@@ -1,6 +1,7 @@
 'use client';
 
 import { GAME_TEXT } from './gameText';
+import './featureText';
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
@@ -67,7 +68,7 @@ const en = {
   'daily.title': 'Three shared puzzles for everyone, a new set every day',
   'daily.streak': '🔥 {n} days',
   'daily.resets': 'new puzzles in {time}',
-  'daily.bonus': 'Finish all 3 for +50 XP and +1 streak day.',
+  'daily.bonus': 'Daily games give ×1.5 XP. Finish all 3 to open the chest: +75 XP and +1 streak day.',
   'daily.offline': 'The challenge server is offline. Start the API to get today’s set.',
   'daily.done': 'Today’s set complete!',
   'fact.eyebrow': 'Did you know?',
@@ -229,7 +230,7 @@ const vi: Record<DictKey, string> = {
   'daily.title': 'Ba câu đố chung cho mọi người, bộ mới mỗi ngày',
   'daily.streak': '🔥 {n} ngày',
   'daily.resets': 'câu đố mới sau {time}',
-  'daily.bonus': 'Hoàn thành cả 3 để nhận +50 XP và +1 ngày chuỗi.',
+  'daily.bonus': 'Trò chơi ngày nhận ×1.5 XP. Hoàn thành cả 3 để mở rương: +75 XP và +1 ngày chuỗi.',
   'daily.offline': 'Máy chủ thử thách đang tắt. Hãy chạy API để nhận bộ câu đố hôm nay.',
   'daily.done': 'Đã hoàn thành bộ hôm nay!',
   'fact.eyebrow': 'Có thể bạn chưa biết',

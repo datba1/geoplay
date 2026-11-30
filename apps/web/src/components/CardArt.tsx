@@ -263,6 +263,73 @@ function FoundersArt() {
   );
 }
 
+
+function JourneyArt() {
+  return (
+    <svg {...common}>
+      <path d="M18 70c20-4 26-26 46-30s30 14 50 6 20-22 30-26" strokeDasharray="3 5" />
+      {[[18, 70], [52, 44], [86, 48], [118, 40]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="3.2" fill="currentColor" fillOpacity=".5" />)}
+      <rect x="120" y="18" width="26" height="20" rx="3" fill="currentColor" fillOpacity=".2" />
+      <path d="M126 18v-4h14v4M120 26h26" />
+      <rect x="22" y="14" width="30" height="22" rx="2" transform="rotate(-8 37 25)" />
+      <circle cx="37" cy="25" r="6" transform="rotate(-8 37 25)" opacity=".6" />
+    </svg>
+  );
+}
+
+function HelloArt() {
+  return (
+    <svg {...common}>
+      <path d="M24 22h56a8 8 0 0 1 8 8v18a8 8 0 0 1-8 8H46l-12 10v-10h-10a8 8 0 0 1-8-8V30a8 8 0 0 1 8-8z" fill="currentColor" fillOpacity=".15" />
+      <path d="M86 40h46a8 8 0 0 1 8 8v14a8 8 0 0 1-8 8h-6v9l-11-9H86a8 8 0 0 1-8-8V48" />
+      <text x="34" y="44" fontSize="13" fill="currentColor" stroke="none">你好</text>
+      <text x="92" y="60" fontSize="11" fill="currentColor" stroke="none" opacity=".8">Hola</text>
+      <path d="M118 22q6 4 0 10M124 18q10 8 0 18" opacity=".6" />
+    </svg>
+  );
+}
+
+function MeetingClockArt() {
+  return (
+    <svg {...common}>
+      {[[38, 46, 16, 300], [80, 40, 20, 90], [124, 48, 15, 200]].map(([x, y, r, a]) => (
+        <g key={x}>
+          <circle cx={x} cy={y} r={r} fill="currentColor" fillOpacity={x === 80 ? 0.2 : 0.08} />
+          <path d={`M${x} ${y}v-${r * 0.6}`} />
+          <path d={`M${x} ${y}l${(r * 0.45 * Math.sin((a * Math.PI) / 180)).toFixed(1)} ${(-r * 0.45 * Math.cos((a * Math.PI) / 180)).toFixed(1)}`} />
+        </g>
+      ))}
+      <path d="M20 80h120" opacity=".5" />
+      <rect x="70" y="76" width="22" height="8" rx="3" fill="currentColor" fillOpacity=".5" />
+    </svg>
+  );
+}
+
+function EventArt({ kind }: { kind: 'winter' | 'lunar' }) {
+  return kind === 'winter' ? (
+    <svg {...common}>
+      {[[40, 40, 14], [104, 30, 10], [124, 64, 8]].map(([x, y, r]) => (
+        <g key={x} transform={`translate(${x} ${y})`} opacity={r > 10 ? 1 : 0.6}>
+          {[0, 60, 120].map((a) => <path key={a} d={`M0 -${r}V${r}M-4 -${r - 4}L0 -${r - 1}L4 -${r - 4}M-4 ${r - 4}L0 ${r - 1}L4 ${r - 4}`} transform={`rotate(${a})`} />)}
+        </g>
+      ))}
+      <path d="M14 80q30-12 66-4t66-6" />
+      <circle cx="78" cy="58" r="10" fill="currentColor" fillOpacity=".15" />
+    </svg>
+  ) : (
+    <svg {...common}>
+      {[[46, 18], [80, 26], [114, 16]].map(([x, y]) => (
+        <g key={x}>
+          <path d={`M${x} 6v${y - 6}`} opacity=".5" />
+          <ellipse cx={x} cy={y + 14} rx="12" ry="14" fill="currentColor" fillOpacity=".25" />
+          <path d={`M${x - 7} ${y + 2}h14M${x - 7} ${y + 26}h14M${x} ${y + 28}v8`} />
+        </g>
+      ))}
+      <path d="M16 80q20-8 40 0t40 0 48-2" opacity=".6" />
+    </svg>
+  );
+}
+
 const ARTS: Record<string, () => React.JSX.Element> = {
   'true-size': TrueSizeArt,
   'border-sketch': BorderSketchArt,
@@ -285,6 +352,15 @@ const ARTS: Record<string, () => React.JSX.Element> = {
   'higher-lower': HigherLowerArt,
   'north-south': NorthSouthArt,
   founders: FoundersArt,
+  journey: JourneyArt,
+  hello: HelloArt,
+  'meeting-clock': MeetingClockArt,
+  'winter-night': () => <EventArt kind="winter" />,
+  'winter-midnight': () => <EventArt kind="winter" />,
+  'winter-frost': () => <EventArt kind="winter" />,
+  'lunar-lantern': () => <EventArt kind="lunar" />,
+  'lunar-envelope': () => <EventArt kind="lunar" />,
+  'lunar-sunrise': () => <EventArt kind="lunar" />,
 };
 
 export function CardArt({ slug }: { slug: string }) {

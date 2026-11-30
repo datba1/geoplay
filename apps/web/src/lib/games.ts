@@ -1,4 +1,4 @@
-export type GameCategory = 'maps' | 'flags' | 'data' | 'strategy' | 'nature';
+export type GameCategory = 'maps' | 'flags' | 'data' | 'world' | 'strategy' | 'nature' | 'event';
 
 export interface GameMeta {
   slug: string;
@@ -37,7 +37,20 @@ export const GAMES: GameMeta[] = [
   { slug: 'diplomacy', no: '14', category: 'strategy', icon: '🃏', accent: '#86efac', difficulty: 2, minutes: 6, maxPoints: 1000, implemented: true },
   { slug: 'new-world', no: '15', category: 'strategy', icon: '🏰', accent: '#c4b5fd', difficulty: 2, minutes: 6, maxPoints: 1000, implemented: true },
   { slug: 'elements', no: '16', category: 'nature', icon: '🔥', accent: '#fb923c', difficulty: 1, minutes: 6, maxPoints: 1000, implemented: true },
+  { slug: 'journey', no: '22', category: 'world', icon: '🧳', accent: '#f0a868', difficulty: 1, minutes: 4, maxPoints: 1000, implemented: true },
+  { slug: 'hello', no: '23', category: 'world', icon: '👋', accent: '#f472b6', difficulty: 2, minutes: 3, maxPoints: 1000, implemented: true },
+  { slug: 'meeting-clock', no: '24', category: 'world', icon: '🕰️', accent: '#38bdf8', difficulty: 2, minutes: 4, maxPoints: 1000, implemented: true },
+  // Seasonal event games: listed on the Events page only.
+  { slug: 'winter-night', no: 'W1', category: 'event', icon: '🌙', accent: '#7cc4ff', difficulty: 1, minutes: 3, maxPoints: 1000, implemented: true },
+  { slug: 'winter-midnight', no: 'W2', category: 'event', icon: '🎆', accent: '#a78bfa', difficulty: 2, minutes: 3, maxPoints: 1000, implemented: true },
+  { slug: 'winter-frost', no: 'W3', category: 'event', icon: '❄️', accent: '#bae6fd', difficulty: 2, minutes: 3, maxPoints: 1000, implemented: true },
+  { slug: 'lunar-lantern', no: 'L1', category: 'event', icon: '🏮', accent: '#f25f5c', difficulty: 1, minutes: 3, maxPoints: 1000, implemented: true },
+  { slug: 'lunar-envelope', no: 'L2', category: 'event', icon: '🧧', accent: '#ef4444', difficulty: 2, minutes: 3, maxPoints: 1000, implemented: true, needsStats: true },
+  { slug: 'lunar-sunrise', no: 'L3', category: 'event', icon: '🌅', accent: '#fbbf24', difficulty: 2, minutes: 3, maxPoints: 1000, implemented: true },
 ];
+
+/** Games shown in lists, menus and the daily pool (event games live on the Events page). */
+export const PLAYABLE = GAMES.filter((g) => g.implemented && g.category !== 'event');
 
 export const gameMeta = (slug: string) => GAMES.find((g) => g.slug === slug);
 export const gameName = (slug: string) => `game.${slug}.name`;

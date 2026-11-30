@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useI18n } from '@/lib/i18n';
 import { useProgress } from '@/lib/progress';
@@ -63,6 +64,10 @@ export function NicknameModal() {
           <button className="btn" style={{ flex: 1 }} onClick={() => { dismissNickname(); setOpen(false); }}>{t('nick.later')}</button>
           <button className="btn btn-primary" style={{ flex: 1 }} disabled={!valid || saving} onClick={save}>{saving ? '…' : t('nick.save')}</button>
         </div>
+        <p className="small muted" style={{ margin: '12px 0 0', textAlign: 'center' }}>
+          {t('nick.restoreQ')}{' '}
+          <Link href="/settings" onClick={() => { dismissNickname(); setOpen(false); }}>{t('nick.restore')}</Link>
+        </p>
       </div>
     </div>
   );

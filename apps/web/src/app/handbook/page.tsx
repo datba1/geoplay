@@ -4,12 +4,12 @@ import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import { useI18n } from '@/lib/i18n';
 import { HANDBOOK as H } from '@/lib/handbook';
-import { GAMES, gameName } from '@/lib/games';
+import { GAMES, gameName, PLAYABLE } from '@/lib/games';
 import { CardArt } from '@/components/CardArt';
 
 export default function HandbookPage() {
   const { t, lang } = useI18n();
-  const games = GAMES.filter((g) => g.implemented).sort((a, b) => a.difficulty - b.difficulty);
+  const games = PLAYABLE.sort((a, b) => a.difficulty - b.difficulty);
 
   return (
     <div className="container handbook">

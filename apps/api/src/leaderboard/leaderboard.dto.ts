@@ -29,6 +29,16 @@ export class SubmitScoreDto {
   @IsOptional()
   @IsObject()
   meta?: Record<string, unknown>;
+
+  /** Total XP and streaks, for the level and streak boards. */
+  @IsOptional() @Type(() => Number) @IsInt() @Min(0) @Max(50_000_000)
+  xp?: number;
+
+  @IsOptional() @Type(() => Number) @IsInt() @Min(0) @Max(10_000)
+  streak?: number;
+
+  @IsOptional() @Type(() => Number) @IsInt() @Min(0) @Max(10_000)
+  bestStreak?: number;
 }
 
 export class LeaderboardQueryDto {
@@ -37,8 +47,19 @@ export class LeaderboardQueryDto {
   game?: string;
 
   @IsOptional()
-  @IsIn(['all', 'week', 'day'])
-  period: 'all' | 'week' | 'day' = 'all';
+  @IsIn(['all', 'month', 'week', 'day'])
+  period: 'all' | 'month' | 'week' | 'day' = 'all';
+
+  /** score: best per game summed · level: total XP · streak: best daily streak */
+  @IsOptional()
+  @IsIn(['score', 'level', 'streak'])
+  board: 'score' | 'level' | 'streak' = 'score';
+
+  /** Only the player and the people on their friend list (needs playerId). */
+  @IsOptional()
+  @Transform(({ value }) => value === true || value === 'true' || value === '1')
+  @IsBoolean()
+  friends?: boolean;
 
   @IsOptional()
   @Type(() => Number)
@@ -50,4 +71,12 @@ export class LeaderboardQueryDto {
   @IsOptional()
   @IsUUID()
   playerId?: string;
+}
+
+export class CommunityQueryDto {
+  @IsIn(['winter', 'lunar'])
+  event: 'winter' | 'lunar';
+
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  since: string;
 }

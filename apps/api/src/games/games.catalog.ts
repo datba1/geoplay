@@ -1,4 +1,4 @@
-export type GameCategory = 'maps' | 'flags' | 'data' | 'strategy' | 'nature';
+export type GameCategory = 'maps' | 'flags' | 'data' | 'strategy' | 'nature' | 'world' | 'event';
 
 export interface GameInfo {
   slug: string;
@@ -31,6 +31,16 @@ export const GAMES: GameInfo[] = [
   { slug: 'higher-lower', category: 'data', kind: 'data', maxPoints: 1000, implemented: true },
   { slug: 'north-south', category: 'data', kind: 'capitals', maxPoints: 1000, implemented: true },
   { slug: 'founders', category: 'strategy', kind: 'kingdom', maxPoints: 1000, implemented: true },
+  { slug: 'journey', category: 'world', kind: 'journey', maxPoints: 1000, implemented: true },
+  { slug: 'hello', category: 'world', kind: 'languages', maxPoints: 1000, implemented: true },
+  { slug: 'meeting-clock', category: 'world', kind: 'time-zones', maxPoints: 1000, implemented: true },
+  // Seasonal event games (see the Events page): open only during their event on the site.
+  { slug: 'winter-night', category: 'event', kind: 'event', maxPoints: 1000, implemented: true },
+  { slug: 'winter-midnight', category: 'event', kind: 'event', maxPoints: 1000, implemented: true },
+  { slug: 'winter-frost', category: 'event', kind: 'event', maxPoints: 1000, implemented: true },
+  { slug: 'lunar-lantern', category: 'event', kind: 'event', maxPoints: 1000, implemented: true },
+  { slug: 'lunar-envelope', category: 'event', kind: 'event', maxPoints: 1000, implemented: true },
+  { slug: 'lunar-sunrise', category: 'event', kind: 'event', maxPoints: 1000, implemented: true },
 ];
 
 export const findGame = (slug: string) => GAMES.find((g) => g.slug === slug);

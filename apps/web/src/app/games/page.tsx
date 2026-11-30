@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { useI18n } from '@/lib/i18n';
-import { GAMES, gameName } from '@/lib/games';
+import { GAMES, gameName, PLAYABLE } from '@/lib/games';
 import { CATEGORIES, GameGrid } from '@/components/GameGrid';
 
 type Cat = 'all' | (typeof CATEGORIES)[number];
@@ -20,7 +20,7 @@ const STORAGE = 'geoplay.gameFilters';
 
 export default function GamesPage() {
   const { t } = useI18n();
-  const all = GAMES.filter((g) => g.implemented);
+  const all = PLAYABLE;
   const [cat, setCat] = useState<Cat>('all');
   const [diff, setDiff] = useState<Diff>(0);
   const [len, setLen] = useState<Len>('any');

@@ -4,10 +4,10 @@ import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import { useI18n } from '@/lib/i18n';
 import { bestStars, useProgress } from '@/lib/progress';
-import { GAMES, gameName, type GameCategory, type GameMeta } from '@/lib/games';
+import { GAMES, gameName, type GameCategory, type GameMeta, PLAYABLE } from '@/lib/games';
 import { CardArt } from './CardArt';
 
-export const CATEGORIES: GameCategory[] = ['maps', 'flags', 'data', 'strategy', 'nature'];
+export const CATEGORIES: GameCategory[] = ['maps', 'flags', 'data', 'world', 'strategy', 'nature'];
 
 /** Three dots, filled by difficulty (1 easy … 3 hard). */
 export function DifficultyBadge({ level }: { level: 1 | 2 | 3 }) {
@@ -57,7 +57,7 @@ export function GameCard({ g }: { g: GameMeta }) {
 }
 
 /** Games grouped by category; pass a filtered list to show a subset. */
-export function GameGrid({ games = GAMES.filter((g) => g.implemented) }: { games?: GameMeta[] }) {
+export function GameGrid({ games = PLAYABLE }: { games?: GameMeta[] }) {
   const { t } = useI18n();
   return (
     <div id="games">

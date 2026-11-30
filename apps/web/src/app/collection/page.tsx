@@ -9,6 +9,7 @@ import { openNicknameModal } from '@/components/NicknameModal';
 import { RankMedal } from '@/components/RankMedal';
 import { PassportBook } from '@/components/PassportBook';
 import { BadgeMedal, ItemTag, type Metal } from '@/components/Medal';
+import { EVENTS } from '@/lib/events';
 
 const BADGE_METAL: Record<string, Metal> = {
   departure: 'bronze', explorer: 'bronze', 'stamps-10': 'bronze', 'daily-1': 'bronze',
@@ -142,10 +143,10 @@ export default function CollectionPage() {
         <section className="medallions">
           {BADGES.map((b) => {
             const on = progress.badges.includes(b.id);
-            const metal = BADGE_METAL[b.id] ?? 'bronze';
+            const metal = b.metal ?? BADGE_METAL[b.id] ?? 'bronze';
             return (
               <div key={b.id} className={`medallion ${on ? 'on' : ''}`}>
-                <BadgeMedal glyph={b.id} metal={metal} locked={!on} size={78} />
+                <BadgeMedal glyph={b.glyph ?? b.id} metal={metal} locked={!on} size={78} />
                 <span className={`rarity ${metal}`}>{t(`tier.${metal}`)}</span>
                 <b>{b.name[lang]}</b>
                 <span className="muted small">{on ? b.desc[lang] : `🔒 ${b.desc[lang]}`}</span>
@@ -165,6 +166,17 @@ export default function CollectionPage() {
                 <ItemTag glyph={it.id} locked={!on} size={92} />
                 <b>{it.name[lang]}</b>
                 <span className="muted small">{on ? t('col.owned') : t('col.locked', { n: it.level })}</span>
+              </div>
+            );
+          })}
+          {/* limited items from seasonal events */}
+          {EVENTS.flatMap((ev) => ev.items.map((it) => ({ ev, it }))).map(({ ev, it }) => {
+            const on = Object.entries(progress.events ?? {}).some(([k, v]) => k.startsWith(`${ev.id}-`) && v.items.includes(it.id));
+            return (
+              <div key={`${ev.id}-${it.id}`} className={`medallion item limited ${on ? 'on' : ''}`} style={{ ['--ev' as string]: ev.accent }}>
+                <ItemTag glyph={`ev-${it.id}`} locked={!on} size={92} />
+                <b>{it.name[lang]}</b>
+                <span className="muted small">{on ? t('col.limited', { event: ev.name[lang] }) : t('col.limitedLocked', { event: ev.name[lang] })}</span>
               </div>
             );
           })}

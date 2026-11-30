@@ -28,6 +28,11 @@ function rng(seed: number) {
   };
 }
 
+/** "Mèo Mù Bản Đồ" -> "meo_mu_ban_do": a valid username from a display name. */
+const toUsername = (name: string) =>
+  name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase()
+    .replace(/[^a-z0-9_.]+/g, '_').replace(/^[._]+|[._]+$/g, '').slice(0, 20);
+
 async function unseed() {
   const { count } = await prisma.player.deleteMany({ where: { seeded: true } });
   console.log(`Removed ${count} demo players (their scores were removed with them).`);
@@ -36,7 +41,8 @@ async function unseed() {
 async function seed() {
   await unseed(); // refresh: start from a clean set
   const rand = rng(20261121);
-  const games = GAMES.filter((g) => g.implemented);
+  // Event games stay empty: their scores only come from real players during the event.
+  const games = GAMES.filter((g) => g.implemented && g.category !== 'event');
   const now = Date.now();
   let scoreCount = 0;
 
@@ -47,7 +53,13 @@ async function seed() {
     if (!played.length) played.push(games[Math.floor(rand() * games.length)]);
     const joined = new Date(now - (5 + rand() * 40) * 86_400_000);
     const id = randomUUID();
-    await prisma.player.create({ data: { id, nickname, seeded: true, createdAt: joined } });
+    // Roughly in line with their scores: strong players have played (and levelled) more.
+    const xp = Math.round((played.length * 60 + rand() * 400) * (0.5 + skill * 2));
+    const bestStreak = Math.floor(rand() * (i < 12 ? 25 : 8));
+    const streak = rand() < 0.5 ? Math.floor(rand() * (bestStreak + 1)) : 0;
+    await prisma.player.create({
+      data: { id, nickname, username: toUsername(nickname), xp, streak, bestStreak, seeded: true, createdAt: joined },
+    });
 
     const rows = played.flatMap((g) => {
       const plays = 1 + Math.floor(rand() * 4);

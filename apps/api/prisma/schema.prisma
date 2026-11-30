@@ -14,9 +14,36 @@ model Player {
   nickname  String   @db.VarChar(24)
   /// Demo players created by prisma/seed-players.ts (removable with db:unseed-players)
   seeded    Boolean  @default(false)
+  /// Unique handle chosen by the player (lowercase letters, digits, _ and .), used to add friends
+  username  String?  @unique @db.VarChar(20)
+  /// Reported by the client after each game, for the level and streak boards
+  xp         Int     @default(0)
+  streak     Int     @default(0)
+  bestStreak Int     @default(0)
+  /// Secret code that restores this player's progress on another device
+  syncCode  String?  @unique @db.VarChar(16)
+  /// Last progress snapshot uploaded with the sync code
+  progress  Json?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   scores    Score[]
+  friends   Friend[] @relation("FriendOwner")
+  friendOf  Friend[] @relation("FriendTarget")
+
+  @@index([xp])
+  @@index([bestStreak])
+}
+
+/// One-way friend list: "player follows friend".
+model Friend {
+  player    Player   @relation("FriendOwner", fields: [playerId], references: [id], onDelete: Cascade)
+  playerId  String   @db.Uuid
+  friend    Player   @relation("FriendTarget", fields: [friendId], references: [id], onDelete: Cascade)
+  friendId  String   @db.Uuid
+  createdAt DateTime @default(now())
+
+  @@id([playerId, friendId])
+  @@index([friendId])
 }
 
 model Score {
